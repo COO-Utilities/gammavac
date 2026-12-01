@@ -54,7 +54,7 @@ class SpceController(HardwareSensorBase):
         """Initialize the SpceController.
 
         Args:
-            bus_address (str): bus address of the controller (00 - FF).
+            bus_address (int): bus address of the controller (1 - 255).
             simulate (bool): If True, simulate communication.
             log (bool): If True, log outputs.
             logfile (str): If specified, write logs to this file.
@@ -64,6 +64,8 @@ class SpceController(HardwareSensorBase):
         super().__init__(log, logfile)
 
         # Bus address
+        if not 1 <= bus_address <= 255:
+            raise ValueError("Bus address out of range (1-255).")
         self.bus_address = bus_address
 
         # Set up socket
@@ -257,8 +259,8 @@ class SpceController(HardwareSensorBase):
         # pylint: disable=too-many-branches
 
         try:
-            # The First field must be the bus address
-            bus = int(response.split()[0])
+            # The first field must be the bus address, in hex (01 - FF)
+            bus = int(response.split()[0], 16)
         except (ValueError, IndexError):
             self.report_error("Invalid response from device.")
             return False

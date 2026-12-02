@@ -49,12 +49,12 @@ class SpceController(HardwareSensorBase):
     """Class to control a Lesker GAMMA gauge SPCe controller over a TCP socket."""
     # pylint: disable=too-many-public-methods
 
-    def __init__(self, bus_address: int =1, simulate: bool =False,
-                 log: bool =True, logfile: str = __name__.rsplit(".", 1)[-1] ) -> None:
+    def __init__(self, bus_address: int = 1, simulate: bool = False,
+                 log: bool = True, logfile: str = __name__.rsplit(".", 1)[-1]) -> None:
         """Initialize the SpceController.
 
         Args:
-            bus_address (str): bus address of the controller (00 - FF).
+            bus_address (int): bus address of the controller (1 - 255).
             simulate (bool): If True, simulate communication.
             log (bool): If True, log outputs.
             logfile (str): If specified, write logs to this file.
@@ -64,6 +64,8 @@ class SpceController(HardwareSensorBase):
         super().__init__(log, logfile)
 
         # Bus address
+        if not 1 <= bus_address <= 255:
+            raise ValueError("Bus address out of range (1-255).")
         self.bus_address = bus_address
 
         # Set up socket
@@ -177,7 +179,9 @@ class SpceController(HardwareSensorBase):
         except Exception as ex:
             raise IOError(f"Failed to _read_reply message: {ex}") from ex
 
-    def _send_request(self, command: str, response_type: str ="S") -> Union[int, float, str]:
+    def _send_request(
+            self, command: str, response_type: str = "S"
+    ) -> Union[int, float, str, None]:
         """Send a command and receive a response.
         Args:
             command (str): Command to send.
@@ -257,8 +261,8 @@ class SpceController(HardwareSensorBase):
         # pylint: disable=too-many-branches
 
         try:
-            # The First field must be the bus address
-            bus = int(response.split()[0])
+            # The first field must be the bus address, in hex (01 - FF)
+            bus = int(response.split()[0], 16)
         except (ValueError, IndexError):
             self.report_error("Invalid response from device.")
             return False
@@ -296,7 +300,7 @@ class SpceController(HardwareSensorBase):
         return True
 
     # --- Command Methods ---
-    def get_atomic_value(self, item: str ="") -> Union[float, int, str, None]:
+    def get_atomic_value(self, item: str = "") -> Union[float, int, str, None]:
         """Get an atomic telemetry value."""
         if item == "pressure":
             value = self.read_pressure()
@@ -474,6 +478,7 @@ class SpceController(HardwareSensorBase):
         return self._send_request(self.create_command(
             SPCE_COMMAND_SET_COMM_INTERFACE, str(interface)))
 
+
 def extract_float_from_response(response):
     """Extract a float value from the response string."""
     response = response.split("OK 00 ")[-1].split()[0]
@@ -483,6 +488,7 @@ def extract_float_from_response(response):
     except ValueError:
         return None
 
+
 def extract_int_from_response(response):
     """Extract an integer value from the response string."""
     response = response.split("OK 00 ")[-1].split()[0]
@@ -491,6 +497,7 @@ def extract_int_from_response(response):
         return int(match.group(1)) if match else None
     except ValueError:
         return None
+
 
 def extract_string_from_response(response):
     """Extract a string value from a key=value response."""

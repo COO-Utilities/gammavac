@@ -157,10 +157,19 @@ def test_initialization_custom_bus_and_simulate():
 # --------------------------------------------------------------------------
 
 def test_connection_fail():
-    """Test connection failure."""
+    """Test connection failure over a real socket.
+
+    Port 1 is privileged, so no test process can be listening on it, and it
+    is below every ephemeral range, so the client cannot connect to itself.
+    A high port such as 50000 is in Linux's ephemeral range (32768-60999),
+    where either can happen and the connect then succeeds.
+    """
     controller = SpceController()
-    controller.connect(host="127.0.0.1", port=50000)
-    assert not controller.connected
+    try:
+        controller.connect(host="127.0.0.1", port=1)
+        assert not controller.connected
+    finally:
+        controller.sock.close()
 
 
 def test_connect_success(ctrl, fake_socket):

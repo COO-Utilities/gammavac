@@ -1,5 +1,7 @@
 # gammavac_controller
 
+[![TeamCity](https://img.shields.io/github/checks-status/COO-Utilities/gammavac/main?label=TeamCity)](http://plum.caltech.edu:8112/buildConfiguration/CooUtilities_gammavac) [![version](https://img.shields.io/github/v/tag/COO-Utilities/gammavac?sort=semver&label=version)](https://github.com/COO-Utilities/gammavac/tags) ![python](https://img.shields.io/badge/python-%E2%89%A53.10-blue) <!-- teamcity-status -->
+
 Low-level library for communicating with a Gamma Vacuum SPCe controller
 
 ## Currently Supported Models
